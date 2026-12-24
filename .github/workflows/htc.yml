@@ -4,14 +4,22 @@ on:
     paths:
       - "src/omega/htc/**"
       - "src/omega/phoenix/**"
+      - "src/omega/redteam/**"
+      - "src/omega/demonstrator/**"
       - "tests/test_htc_chamber.py"
+      - "tests/test_redteam_fixtures.py"
+      - "tests/test_demo.py"
       - "Makefile"
       - ".github/workflows/htc.yml"
   pull_request:
     paths:
       - "src/omega/htc/**"
       - "src/omega/phoenix/**"
+      - "src/omega/redteam/**"
+      - "src/omega/demonstrator/**"
       - "tests/test_htc_chamber.py"
+      - "tests/test_redteam_fixtures.py"
+      - "tests/test_demo.py"
       - "Makefile"
       - ".github/workflows/htc.yml"
   workflow_dispatch:
@@ -22,7 +30,7 @@ permissions:
 jobs:
   htc:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -51,10 +59,17 @@ jobs:
         run: python -m pytest tests -q
       - name: Run bounded HTC stress cycle
         run: make htc
-      - name: Preserve HTC evidence bundle
+      - name: Run red-team fault fixtures
+        run: make redteam
+      - name: Run local integration demo
+        run: make demo
+      - name: Preserve HTC and red-team evidence bundle
         uses: actions/upload-artifact@v4
         with:
-          name: omega10-htc-evidence-${{ github.run_id }}
-          path: /tmp/htc/
+          name: omega10-full-htc-evidence-${{ github.run_id }}
+          path: |
+            /tmp/htc/
+            /tmp/demo/
+            runs/redteam/
           if-no-files-found: error
           retention-days: 30
