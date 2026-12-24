@@ -5,7 +5,7 @@ import hashlib
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Callable
+from collections.abc import Callable
 
 from omega.core.canonical import canonical_dumps
 from omega.core.hashing import sha256_hex
