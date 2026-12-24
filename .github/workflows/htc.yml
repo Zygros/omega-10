@@ -5,12 +5,14 @@ on:
       - "src/omega/htc/**"
       - "src/omega/phoenix/**"
       - "tests/test_htc_chamber.py"
+      - "Makefile"
       - ".github/workflows/htc.yml"
   pull_request:
     paths:
       - "src/omega/htc/**"
       - "src/omega/phoenix/**"
       - "tests/test_htc_chamber.py"
+      - "Makefile"
       - ".github/workflows/htc.yml"
   workflow_dispatch:
 
@@ -28,7 +30,16 @@ jobs:
           python-version: "3.11"
       - name: Install project and test dependencies
         run: python -m pip install -e ".[dev]"
+      - name: Run fail-closed lint
+        run: make lint
       - name: Run complete test suite
         run: python -m pytest tests -q
       - name: Run bounded HTC stress cycle
         run: make htc
+      - name: Preserve HTC evidence bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega10-htc-evidence-${{ github.run_id }}
+          path: /tmp/htc/
+          if-no-files-found: error
+          retention-days: 30
