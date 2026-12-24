@@ -105,7 +105,7 @@ class HTCBounded:
                     errors.extend(
                         f"cycle {index + 1}: {error}" for error in result.errors
                     )
-            except Exception as exc:  # preserve a failed cycle as an explicit result
+            except (OSError, ValueError, TypeError, RuntimeError) as exc:  # record expected cycle failures
                 all_ledgers_valid = False
                 errors.append(f"cycle {index + 1}: {type(exc).__name__}: {exc}")
                 results.append({
