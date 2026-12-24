@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from collections.abc import Callable
 
 from omega.core.canonical import canonical_dumps
 from omega.core.hashing import sha256_hex
