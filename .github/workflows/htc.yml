@@ -1,0 +1,75 @@
+name: OMEGA-10 HTC
+on:
+  push:
+    paths:
+      - "src/omega/htc/**"
+      - "src/omega/phoenix/**"
+      - "src/omega/redteam/**"
+      - "src/omega/demonstrator/**"
+      - "tests/test_htc_chamber.py"
+      - "tests/test_redteam_fixtures.py"
+      - "tests/test_demo.py"
+      - "Makefile"
+      - ".github/workflows/htc.yml"
+  pull_request:
+    paths:
+      - "src/omega/htc/**"
+      - "src/omega/phoenix/**"
+      - "src/omega/redteam/**"
+      - "src/omega/demonstrator/**"
+      - "tests/test_htc_chamber.py"
+      - "tests/test_redteam_fixtures.py"
+      - "tests/test_demo.py"
+      - "Makefile"
+      - ".github/workflows/htc.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  htc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Capture lint diagnostics
+        run: |
+          set +e
+          ruff check src tests --output-format=json > ruff-report.json
+          code=$?
+          echo "ruff_exit_code=$code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Preserve lint diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega10-ruff-report-${{ github.run_id }}
+          path: ruff-report.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Run fail-closed lint
+        run: make lint
+      - name: Run complete test suite
+        run: python -m pytest tests -q
+      - name: Run bounded HTC stress cycle
+        run: make htc
+      - name: Run red-team fault fixtures
+        run: make redteam
+      - name: Run local integration demo
+        run: make demo
+      - name: Preserve HTC and red-team evidence bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: omega10-full-htc-evidence-${{ github.run_id }}
+          path: |
+            /tmp/htc/
+            /tmp/demo/
+            runs/redteam/
+          if-no-files-found: error
+          retention-days: 30
