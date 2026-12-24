@@ -7,7 +7,7 @@ bootstrap:
 	$(PYTHON) -m pip install -e ".[dev]"
 
 lint:
-	ruff check src tests || true
+	ruff check src tests
 
 test:
 	$(PYTHON) -m pytest tests -v --tb=short
